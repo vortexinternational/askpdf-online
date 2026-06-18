@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF to Word Converter Free — AskPDF.online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<%- include('partials-style') %>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="logo" href="/">
+    <div class="logo-box"><i class="ti ti-message-chatbot"></i></div>
+    <span class="logo-name">Ask<em>PDF</em><span class="logo-tld">.online</span></span>
+  </a>
+  <div class="nav-r">
+    <a class="back-link" href="/"><i class="ti ti-arrow-left"></i> Back to All Tools</a>
+  </div>
+</nav>
+
+<div class="tool-hero">
+  <div class="tool-icon-big"><i class="ti ti-file-word"></i></div>
+  <div class="tool-title">PDF to Word Converter</div>
+  <div class="tool-desc">Convert your PDF into an editable Word (.docx) document. Text is extracted and formatted automatically.</div>
+</div>
+
+<div class="tool-body">
+  <div class="upload-zone" id="dropzone">
+    <i class="ti ti-cloud-upload"></i>
+    <h3>Click to upload or drag a PDF file here</h3>
+    <p>Select 1 PDF file · Max 50MB</p>
+    <input type="file" id="fileInput" accept="application/pdf" style="display:none">
+  </div>
+
+  <div class="file-list" id="fileList"></div>
+
+  <button class="action-btn" id="convertBtn" disabled>
+    <i class="ti ti-file-word"></i> Convert to Word
+  </button>
+
+  <div class="status-box" id="statusBox"></div>
+  <div class="download-card" id="downloadCard" style="display:none">
+    <div class="info"><i class="ti ti-circle-check"></i>
+      <div>
+        <div style="font-weight:700;font-size:13px">Converted successfully!</div>
+        <div style="font-size:11px;color:var(--light)">Your Word document is ready</div>
+      </div>
+    </div>
+    <a id="downloadLink" href="#" download>Download <i class="ti ti-download" style="font-size:13px"></i></a>
+  </div>
+</div>
+
+<div class="footer-mini">© 2026 AskPDF.online — <a href="/">Back to Homepage</a></div>
+
+<script>
+let selectedFile = null;
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const fileList = document.getElementById('fileList');
+const convertBtn = document.getElementById('convertBtn');
+const statusBox = document.getElementById('statusBox');
+const downloadCard = document.getElementById('downloadCard');
+
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('drag');
+  if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', e => { if (e.target.files[0]) setFile(e.target.files[0]); });
+
+function setFile(f) {
+  if (f.type !== 'application/pdf') return;
+  selectedFile = f;
+  fileList.innerHTML = `
+    <div class="file-item">
+      <i class="ti ti-file-type-pdf"></i>
+      <span class="fname">${f.name}</span>
+      <span class="fsize">${(f.size/1024/1024).toFixed(2)} MB</span>
+      <span class="frm" onclick="clearFile()"><i class="ti ti-x"></i></span>
+    </div>`;
+  convertBtn.disabled = false;
+  downloadCard.style.display = 'none';
+  statusBox.className = 'status-box';
+}
+
+function clearFile() {
+  selectedFile = null;
+  fileList.innerHTML = '';
+  convertBtn.disabled = true;
+}
+
+convertBtn.addEventListener('click', async () => {
+  statusBox.className = 'status-box show status-load';
+  statusBox.innerHTML = '<span class="spinner"></span> Converting your PDF to Word...';
+  downloadCard.style.display = 'none';
+  convertBtn.disabled = true;
+
+  const formData = new FormData();
+  formData.append('pdf', selectedFile);
+
+  try {
+    const res = await fetch('/pdf-to-word/process', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Something went wrong');
+
+    statusBox.className = 'status-box show status-ok';
+    statusBox.innerHTML = '<i class="ti ti-circle-check"></i> Conversion complete!';
+    document.getElementById('downloadLink').href = data.downloadUrl;
+    downloadCard.style.display = 'flex';
+  } catch (err) {
+    statusBox.className = 'status-box show status-err';
+    statusBox.innerHTML = '<i class="ti ti-alert-circle"></i> ' + err.message;
+  } finally {
+    convertBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

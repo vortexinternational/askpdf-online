@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compress PDF Free Online — AskPDF.online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<%- include('partials-style') %>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="logo" href="/">
+    <div class="logo-box"><i class="ti ti-message-chatbot"></i></div>
+    <span class="logo-name">Ask<em>PDF</em><span class="logo-tld">.online</span></span>
+  </a>
+  <div class="nav-r">
+    <a class="back-link" href="/"><i class="ti ti-arrow-left"></i> Back to All Tools</a>
+  </div>
+</nav>
+
+<div class="tool-hero">
+  <div class="tool-icon-big"><i class="ti ti-file-zip"></i></div>
+  <div class="tool-title">Compress PDF</div>
+  <div class="tool-desc">Reduce your PDF file size while keeping good quality. Great for emailing or uploading large documents.</div>
+</div>
+
+<div class="tool-body">
+  <div class="upload-zone" id="dropzone">
+    <i class="ti ti-cloud-upload"></i>
+    <h3>Click to upload or drag a PDF file here</h3>
+    <p>Select 1 PDF file · Max 50MB</p>
+    <input type="file" id="fileInput" accept="application/pdf" style="display:none">
+  </div>
+
+  <div class="file-list" id="fileList"></div>
+
+  <div class="options-box" id="optionsBox" style="display:none">
+    <label>Compression Level</label>
+    <div class="opt-row">
+      <div class="opt-chip sel" data-level="light">Light (best quality)</div>
+      <div class="opt-chip" data-level="medium">Medium (recommended)</div>
+      <div class="opt-chip" data-level="strong">Strong (smallest size)</div>
+    </div>
+  </div>
+
+  <button class="action-btn" id="compressBtn" disabled>
+    <i class="ti ti-file-zip"></i> Compress PDF
+  </button>
+
+  <div class="status-box" id="statusBox"></div>
+  <div class="download-card" id="downloadCard" style="display:none">
+    <div class="info"><i class="ti ti-circle-check"></i>
+      <div>
+        <div style="font-weight:700;font-size:13px" id="resultText">Compressed successfully!</div>
+        <div style="font-size:11px;color:var(--light)">Your file is ready</div>
+      </div>
+    </div>
+    <a id="downloadLink" href="#" download>Download <i class="ti ti-download" style="font-size:13px"></i></a>
+  </div>
+</div>
+
+<div class="footer-mini">© 2026 AskPDF.online — <a href="/">Back to Homepage</a></div>
+
+<script>
+let selectedFile = null;
+let level = 'light';
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const fileList = document.getElementById('fileList');
+const optionsBox = document.getElementById('optionsBox');
+const compressBtn = document.getElementById('compressBtn');
+const statusBox = document.getElementById('statusBox');
+const downloadCard = document.getElementById('downloadCard');
+
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('drag');
+  if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', e => { if (e.target.files[0]) setFile(e.target.files[0]); });
+
+document.querySelectorAll('.opt-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.opt-chip').forEach(c => c.classList.remove('sel'));
+    chip.classList.add('sel');
+    level = chip.dataset.level;
+  });
+});
+
+function setFile(f) {
+  if (f.type !== 'application/pdf') return;
+  selectedFile = f;
+  fileList.innerHTML = `
+    <div class="file-item">
+      <i class="ti ti-file-type-pdf"></i>
+      <span class="fname">${f.name}</span>
+      <span class="fsize">${(f.size/1024/1024).toFixed(2)} MB</span>
+      <span class="frm" onclick="clearFile()"><i class="ti ti-x"></i></span>
+    </div>`;
+  optionsBox.style.display = 'block';
+  compressBtn.disabled = false;
+  downloadCard.style.display = 'none';
+  statusBox.className = 'status-box';
+}
+
+function clearFile() {
+  selectedFile = null;
+  fileList.innerHTML = '';
+  optionsBox.style.display = 'none';
+  compressBtn.disabled = true;
+}
+
+compressBtn.addEventListener('click', async () => {
+  statusBox.className = 'status-box show status-load';
+  statusBox.innerHTML = '<span class="spinner"></span> Compressing your PDF...';
+  downloadCard.style.display = 'none';
+  compressBtn.disabled = true;
+
+  const formData = new FormData();
+  formData.append('pdf', selectedFile);
+  formData.append('level', level);
+
+  try {
+    const res = await fetch('/compress-pdf/process', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Something went wrong');
+
+    statusBox.className = 'status-box show status-ok';
+    statusBox.innerHTML = '<i class="ti ti-circle-check"></i> Compression complete! ' +
+      (data.originalSize && data.newSize ? `Reduced from ${data.originalSize} to ${data.newSize}.` : '');
+    document.getElementById('downloadLink').href = data.downloadUrl;
+    downloadCard.style.display = 'flex';
+  } catch (err) {
+    statusBox.className = 'status-box show status-err';
+    statusBox.innerHTML = '<i class="ti ti-alert-circle"></i> ' + err.message;
+  } finally {
+    compressBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

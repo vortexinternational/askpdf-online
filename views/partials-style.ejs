@@ -1,0 +1,66 @@
+<!-- This partial contains the SHARED <head> styles + nav + footer
+     used by every tool page, so the theme exactly matches the homepage.
+     Usage: ejs.render with `toolTitle`, `toolDesc`, `toolIcon`, `bodyContent` -->
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --blue:#4361ee;--violet:#7b2ff7;--cyan:#06b6d4;
+  --green:#22c55e;--amber:#f59e0b;--red:#ef4444;--pink:#ec4899;
+  --teal:#0d9488;--indigo:#4338ca;
+  --text:#111827;--muted:#6b7280;--light:#9ca3af;
+  --border:#eaecf5;--bg:#f8f9ff;--white:#fff;
+}
+body{font-family:'Inter',sans-serif;background:#fff;color:var(--text);overflow-x:hidden}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;height:62px;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;box-shadow:0 1px 12px rgba(0,0,0,.06)}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none}
+.logo-box{width:36px;height:36px;background:linear-gradient(135deg,var(--blue),var(--violet));border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(67,97,238,.35)}
+.logo-box i{font-size:18px;color:#fff}
+.logo-name{font-size:20px;font-weight:800;color:var(--text)}
+.logo-name em{color:var(--blue);font-style:normal}
+.logo-tld{color:#aaa;font-weight:500;font-size:14px}
+.nav-r{display:flex;align-items:center;gap:10px}
+.gs-btn{background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;border:none;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:0 4px 14px rgba(67,97,238,.35);text-decoration:none;display:inline-flex;align-items:center}
+.back-link{display:flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:600}
+.back-link:hover{color:var(--blue)}
+
+/* TOOL PAGE LAYOUT */
+.tool-hero{background:linear-gradient(145deg,#e8ecff 0%,#ede8ff 40%,#f0ebff 70%,#eef2ff 100%);padding:2.5rem 2.5rem 2rem;text-align:center}
+.tool-icon-big{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:28px;color:#fff;background:linear-gradient(135deg,var(--blue),var(--violet));box-shadow:0 8px 24px rgba(67,97,238,.35)}
+.tool-title{font-size:1.8rem;font-weight:800;color:var(--text);margin-bottom:.5rem}
+.tool-desc{font-size:14px;color:var(--muted);max-width:480px;margin:0 auto}
+
+.tool-body{max-width:680px;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+.upload-zone{border:2px dashed #c7d2fe;border-radius:18px;background:#f8f9ff;padding:3rem 1.5rem;text-align:center;cursor:pointer;transition:all .2s}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--blue);background:#eef2ff}
+.upload-zone i{font-size:40px;color:var(--blue);margin-bottom:1rem;display:block}
+.upload-zone h3{font-size:15px;font-weight:700;color:var(--text);margin-bottom:.3rem}
+.upload-zone p{font-size:12px;color:var(--light)}
+.file-list{margin-top:1.2rem;display:flex;flex-direction:column;gap:8px}
+.file-item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:13px}
+.file-item i{color:var(--red);font-size:18px}
+.file-item .fname{flex:1;color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-item .fsize{color:var(--light);font-size:11px}
+.file-item .frm{cursor:pointer;color:var(--light);font-size:16px}
+.file-item .frm:hover{color:var(--red)}
+.action-btn{width:100%;margin-top:1.4rem;background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;border:none;padding:14px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:0 6px 20px rgba(67,97,238,.4);transition:all .2s}
+.action-btn:hover{transform:translateY(-2px)}
+.action-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.options-box{background:#f8f9ff;border:1px solid var(--border);border-radius:14px;padding:1.2rem;margin-top:1.2rem}
+.options-box label{font-size:12px;font-weight:700;color:var(--text);display:block;margin-bottom:8px}
+.opt-row{display:flex;gap:8px;flex-wrap:wrap}
+.opt-chip{border:1.5px solid var(--border);background:#fff;padding:8px 14px;border-radius:9px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s}
+.opt-chip.sel{background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;border-color:transparent}
+.status-box{margin-top:1.2rem;padding:1rem;border-radius:12px;font-size:13px;display:none}
+.status-box.show{display:block}
+.status-ok{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}
+.status-err{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+.status-load{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.download-card{margin-top:1.2rem;background:linear-gradient(135deg,#f0f4ff,#f3e8ff);border:1px solid rgba(67,97,238,.15);border-radius:14px;padding:1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.download-card .info{display:flex;align-items:center;gap:10px}
+.download-card .info i{font-size:24px;color:var(--green)}
+.download-card a{background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;text-decoration:none;padding:9px 18px;border-radius:9px;font-size:13px;font-weight:700}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(29,78,216,.3);border-top-color:#1d4ed8;border-radius:50%;animation:spin .7s linear infinite;margin-right:6px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.footer-mini{background:#0f0f1a;color:#666;padding:1.5rem 2.5rem;text-align:center;font-size:12px}
+.footer-mini a{color:#888;text-decoration:none}
+</style>

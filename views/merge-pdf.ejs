@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merge PDF Free Online — AskPDF.online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<%- include('partials-style') %>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="logo" href="/">
+    <div class="logo-box"><i class="ti ti-message-chatbot"></i></div>
+    <span class="logo-name">Ask<em>PDF</em><span class="logo-tld">.online</span></span>
+  </a>
+  <div class="nav-r">
+    <a class="back-link" href="/"><i class="ti ti-arrow-left"></i> Back to All Tools</a>
+  </div>
+</nav>
+
+<div class="tool-hero">
+  <div class="tool-icon-big"><i class="ti ti-layers-intersect"></i></div>
+  <div class="tool-title">Merge PDF Files</div>
+  <div class="tool-desc">Combine two or more PDF files into a single document. Drag to reorder, then merge — completely free.</div>
+</div>
+
+<div class="tool-body">
+  <div class="upload-zone" id="dropzone">
+    <i class="ti ti-cloud-upload"></i>
+    <h3>Click to upload or drag PDF files here</h3>
+    <p>Select 2 or more PDF files · Max 50MB each</p>
+    <input type="file" id="fileInput" accept="application/pdf" multiple style="display:none">
+  </div>
+
+  <div class="file-list" id="fileList"></div>
+
+  <button class="action-btn" id="mergeBtn" disabled>
+    <i class="ti ti-layers-intersect"></i> Merge PDFs
+  </button>
+
+  <div class="status-box" id="statusBox"></div>
+  <div class="download-card" id="downloadCard" style="display:none">
+    <div class="info"><i class="ti ti-circle-check"></i>
+      <div>
+        <div style="font-weight:700;font-size:13px">Merged successfully!</div>
+        <div style="font-size:11px;color:var(--light)">Your combined PDF is ready</div>
+      </div>
+    </div>
+    <a id="downloadLink" href="#" download>Download <i class="ti ti-download" style="font-size:13px"></i></a>
+  </div>
+</div>
+
+<div class="footer-mini">© 2026 AskPDF.online — <a href="/">Back to Homepage</a></div>
+
+<script>
+let selectedFiles = [];
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const fileList = document.getElementById('fileList');
+const mergeBtn = document.getElementById('mergeBtn');
+const statusBox = document.getElementById('statusBox');
+const downloadCard = document.getElementById('downloadCard');
+
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('drag');
+  addFiles(e.dataTransfer.files);
+});
+fileInput.addEventListener('change', e => addFiles(e.target.files));
+
+function addFiles(files) {
+  for (const f of files) {
+    if (f.type === 'application/pdf') selectedFiles.push(f);
+  }
+  renderList();
+}
+
+function renderList() {
+  fileList.innerHTML = selectedFiles.map((f, i) => `
+    <div class="file-item">
+      <i class="ti ti-file-type-pdf"></i>
+      <span class="fname">${f.name}</span>
+      <span class="fsize">${(f.size/1024/1024).toFixed(2)} MB</span>
+      <span class="frm" onclick="removeFile(${i})"><i class="ti ti-x"></i></span>
+    </div>`).join('');
+  mergeBtn.disabled = selectedFiles.length < 2;
+  downloadCard.style.display = 'none';
+  statusBox.className = 'status-box';
+}
+
+function removeFile(i) {
+  selectedFiles.splice(i, 1);
+  renderList();
+}
+
+mergeBtn.addEventListener('click', async () => {
+  statusBox.className = 'status-box show status-load';
+  statusBox.innerHTML = '<span class="spinner"></span> Merging your PDFs...';
+  downloadCard.style.display = 'none';
+  mergeBtn.disabled = true;
+
+  const formData = new FormData();
+  selectedFiles.forEach(f => formData.append('pdfs', f));
+
+  try {
+    const res = await fetch('/merge-pdf/process', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Something went wrong');
+
+    statusBox.className = 'status-box show status-ok';
+    statusBox.innerHTML = '<i class="ti ti-circle-check"></i> Merge complete!';
+    document.getElementById('downloadLink').href = data.downloadUrl;
+    downloadCard.style.display = 'flex';
+  } catch (err) {
+    statusBox.className = 'status-box show status-err';
+    statusBox.innerHTML = '<i class="ti ti-alert-circle"></i> ' + err.message;
+  } finally {
+    mergeBtn.disabled = selectedFiles.length < 2;
+  }
+});
+</script>
+</body>
+</html>
